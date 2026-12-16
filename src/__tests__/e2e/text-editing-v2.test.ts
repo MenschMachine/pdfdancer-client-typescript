@@ -365,8 +365,12 @@ describe('v2 selector-based text editing', () => {
             expect(change.requestedLayoutMode).toBe('reflowWhenSupported');
             expect(change.requestedLayoutProfile).toBe('bodyText');
             expect(change.effectiveHyphenationEnabled).toBe(false);
-            expect(change.appliedLayoutMode).toBe('SOURCE_ANCHORED_FALLBACK');
         }
+        // The contents entry on page 3 has no room to reflow; the heading on page 4 wraps onto two lines.
+        expect(response.change?.map(change => [change.page, change.appliedLayoutMode])).toEqual([
+            [3, 'SOURCE_ANCHORED_FALLBACK'],
+            [4, 'REFLOWED'],
+        ]);
         expect(response.errors ?? []).toHaveLength(0);
 
         const assertions = await PDFAssertions.create(pdf);
