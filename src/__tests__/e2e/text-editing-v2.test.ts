@@ -365,8 +365,12 @@ describe('v2 selector-based text editing', () => {
             expect(change.requestedLayoutMode).toBe('reflowWhenSupported');
             expect(change.requestedLayoutProfile).toBe('bodyText');
             expect(change.effectiveHyphenationEnabled).toBe(false);
-            expect(change.appliedLayoutMode).toBe('SOURCE_ANCHORED_FALLBACK');
         }
+        // The contents entry on page 3 has no room to reflow; the heading on page 4 wraps onto two lines.
+        expect(response.change?.map(change => [change.page, change.appliedLayoutMode])).toEqual([
+            [3, 'SOURCE_ANCHORED_FALLBACK'],
+            [4, 'REFLOWED'],
+        ]);
         expect(response.errors ?? []).toHaveLength(0);
 
         const assertions = await PDFAssertions.create(pdf);
@@ -387,11 +391,11 @@ describe('v2 text replace alignment', () => {
 
     const open = (): Promise<PDFDancer> => PDFDancer.open(source, token, baseUrl);
 
-    /** Returns the left and right edge of the one line with exactly this text. */
+    /** Returns the left and right edge of the one text line with exactly this text. */
     async function lineExtent(pdf: PDFDancer, text: string, page = 1): Promise<[number, number]> {
-        const units = (await pdf.page(page).analyzeReadingUnits()).units.filter(unit => unit.text.trim() === text);
-        expect(units).toHaveLength(1);
-        const {x, width} = units[0].provenance.bounds;
+        const lines = (await pdf.page(page).selectTextLines()).filter(line => line.text === text);
+        expect(lines).toHaveLength(1);
+        const {x, width} = lines[0].position.boundingRect!;
         return [x, x + width];
     }
 
