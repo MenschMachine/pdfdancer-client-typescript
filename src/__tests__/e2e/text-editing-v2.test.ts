@@ -391,11 +391,11 @@ describe('v2 text replace alignment', () => {
 
     const open = (): Promise<PDFDancer> => PDFDancer.open(source, token, baseUrl);
 
-    /** Returns the left and right edge of the one line with exactly this text. */
+    /** Returns the left and right edge of the one text line with exactly this text. */
     async function lineExtent(pdf: PDFDancer, text: string, page = 1): Promise<[number, number]> {
-        const units = (await pdf.page(page).analyzeReadingUnits()).units.filter(unit => unit.text.trim() === text);
-        expect(units).toHaveLength(1);
-        const {x, width} = units[0].provenance.bounds;
+        const lines = (await pdf.page(page).selectTextLines()).filter(line => line.text === text);
+        expect(lines).toHaveLength(1);
+        const {x, width} = lines[0].position.boundingRect!;
         return [x, x + width];
     }
 
